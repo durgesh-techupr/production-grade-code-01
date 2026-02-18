@@ -1,5 +1,0 @@
-{
-  "name": "Enterprise Architect's Forge",
-  "description": "A production-grade backend blueprint generator and architecture visualizer for high-scale Node.js/TypeScript systems, following Clean Architecture and MNC-level standards.",
-  "requestFramePermissions": []
-}

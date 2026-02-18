@@ -1,0 +1,547 @@
+{
+    "info": {
+        "_postman_id": "production-grade-nodejs-api",
+        "name": "Production Grade Node.js API",
+        "description": "API documentation for the enterprise-level Node.js backend (TypeScript + MongoDB + Express)\n\n## Setup\n1. Import this collection into Postman\n2. Import the `postman-environment.json` environment file\n3. Select the **Local Dev** environment\n4. Use **Auth > Login** to get a token — it is saved automatically to `{{token}}`\n\n## Authentication\nProtected routes require a Bearer token. After logging in, the token is stored in the `token` environment variable and applied automatically via the collection-level auth.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "{{token}}",
+                "type": "string"
+            }
+        ]
+    },
+    "event": [
+        {
+            "listen": "prerequest",
+            "script": {
+                "type": "text/javascript",
+                "exec": [
+                    ""
+                ]
+            }
+        },
+        {
+            "listen": "test",
+            "script": {
+                "type": "text/javascript",
+                "exec": [
+                    ""
+                ]
+            }
+        }
+    ],
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:5000/api/v1",
+            "type": "string"
+        },
+        {
+            "key": "token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "refreshToken",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "productId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "accountId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "contactId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "leadId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "opportunityId",
+            "value": "",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "Auth",
+            "description": "Authentication and authorization endpoints",
+            "item": [
+                {
+                    "name": "Register",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    const res = pm.response.json();",
+                                    "    if (res.data && res.data.token) {",
+                                    "        pm.collectionVariables.set('token', res.data.token);",
+                                    "    }",
+                                    "    if (res.data && res.data.refreshToken) {",
+                                    "        pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                                    "    }",
+                                    "    pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"admin\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/register",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "register"
+                            ]
+                        },
+                        "description": "Register a new user account."
+                    }
+                },
+                {
+                    "name": "Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    const res = pm.response.json();",
+                                    "    if (res.data && res.data.token) {",
+                                    "        pm.collectionVariables.set('token', res.data.token);",
+                                    "        console.log('✅ Token saved to collection variable');",
+                                    "    }",
+                                    "    if (res.data && res.data.refreshToken) {",
+                                    "        pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                                    "        console.log('✅ Refresh token saved');",
+                                    "    }",
+                                    "    pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "Authenticate a user and receive access + refresh tokens."
+                    }
+                },
+                {
+                    "name": "Get Current User (Me)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/me",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "me"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "CRM - Leads",
+            "item": [
+                {
+                    "name": "Create Lead",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    const res = pm.response.json();",
+                                    "    if (res.data && res.data._id) {",
+                                    "        pm.collectionVariables.set('leadId', res.data._id);",
+                                    "    }",
+                                    "    pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"firstName\": \"Jane\",\n    \"lastName\": \"Smith\",\n    \"email\": \"jane.smith@company.com\",\n    \"phone\": \"1234567890\",\n    \"company\": \"Tech Corp\",\n    \"source\": \"Web\",\n    \"notes\": \"Interested in enterprise plan\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/crm/leads",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "crm",
+                                "leads"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Leads",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/crm/leads",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "crm",
+                                "leads"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Convert Lead",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    const res = pm.response.json();",
+                                    "    if (res.data.account._id) pm.collectionVariables.set('accountId', res.data.account._id);",
+                                    "    if (res.data.contact._id) pm.collectionVariables.set('contactId', res.data.contact._id);",
+                                    "    if (res.data.opportunity._id) pm.collectionVariables.set('opportunityId', res.data.opportunity._id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/crm/leads/{{leadId}}/convert",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "crm",
+                                "leads",
+                                "{{leadId}}",
+                                "convert"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "CRM - Accounts",
+            "item": [
+                {
+                    "name": "Create Account",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    const res = pm.response.json();",
+                                    "    if (res.data._id) pm.collectionVariables.set('accountId', res.data._id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Acme Corp\",\n    \"industry\": \"Technology\",\n    \"website\": \"https://acme.com\",\n    \"size\": \"51-200\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/crm/accounts",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "crm",
+                                "accounts"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Accounts",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/crm/accounts",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "crm",
+                                "accounts"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "CRM - Contacts",
+            "item": [
+                {
+                    "name": "Create Contact",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    const res = pm.response.json();",
+                                    "    if (res.data._id) pm.collectionVariables.set('contactId', res.data._id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"firstName\": \"Alice\",\n    \"lastName\": \"Johnson\",\n    \"email\": \"alice@acme.com\",\n    \"account\": \"{{accountId}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/crm/contacts",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "crm",
+                                "contacts"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Contacts",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/crm/contacts",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "crm",
+                                "contacts"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "CRM - Opportunities",
+            "item": [
+                {
+                    "name": "Create Opportunity",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    const res = pm.response.json();",
+                                    "    if (res.data._id) pm.collectionVariables.set('opportunityId', res.data._id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Big Deal\",\n    \"value\": 50000,\n    \"stage\": \"Proposal\",\n    \"probability\": 60,\n    \"account\": \"{{accountId}}\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/crm/opportunities",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "crm",
+                                "opportunities"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Pipeline Stats",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/crm/opportunities/pipeline",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "crm",
+                                "opportunities",
+                                "pipeline"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "CRM - Analytics",
+            "item": [
+                {
+                    "name": "Get Dashboard Stats",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/crm/analytics/dashboard",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "crm",
+                                "analytics",
+                                "dashboard"
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}
